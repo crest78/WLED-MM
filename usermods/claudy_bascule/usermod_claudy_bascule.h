@@ -5,7 +5,7 @@
 //  WLED garde ses deux emplacements d'appli (app0 / app1). Le firmware
 //  Claudy est installé dans celui que WLED n'utilise pas (via la page
 //  « Mise à jour » de WLED). Ce usermod permet de rebasculer dessus :
-//    - bouton entre GPIO 9 et GND (dos du panneau), maintenu 3 s ;
+//    - bouton entre GPIO 9 et GND (dos du panneau), maintenu 5 s (appui court = marche/arrêt WLED, inchangé) ;
 //    - ou par l'API JSON : {"claudy":{"bascule":true}}.
 // =====================================================================
 #include "wled.h"
@@ -19,6 +19,7 @@ class ClaudyBasculeUsermod : public Usermod {
   private:
     uint32_t debutAppui = 0;
     bool demande = false;
+    bool arme = false;   // encore tenu depuis la bascule précédente : attendre le relâchement
 
     static const esp_partition_t* autreAppli() {
       const esp_partition_t* moi = esp_ota_get_running_partition();
@@ -45,11 +46,12 @@ class ClaudyBasculeUsermod : public Usermod {
 
     void loop() override {
       if (demande) { demande = false; basculer(); }
-      // lecture directe de la broche
+      // lecture directe de la broche (c'est aussi le bouton 0 de WLED)
+      if (!arme) { arme = digitalRead(CLAUDY_BASCULE_PIN) == HIGH; return; }
       if (digitalRead(CLAUDY_BASCULE_PIN) == LOW) {
         uint32_t t = millis();
         if (!debutAppui) debutAppui = t ? t : 1;
-        if (t - debutAppui >= 3000) { debutAppui = 0; basculer(); }
+        if (t - debutAppui >= 5000) { debutAppui = 0; basculer(); }
       } else debutAppui = 0;
     }
 
