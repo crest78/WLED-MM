@@ -207,6 +207,10 @@
 #include "../usermods/usermod_v2_auto_playlist/usermod_v2_auto_playlist.h"
 #endif
 
+#ifdef USERMOD_CLAUDY_BASCULE
+#include "../usermods/claudy_bascule/usermod_claudy_bascule.h"
+#endif
+
 void registerUsermods()
 {
   /*
@@ -410,4 +414,7 @@ void registerUsermods()
 #endif
 
 
+#ifdef USERMOD_CLAUDY_BASCULE
+  usermods.add(new ClaudyBasculeUsermod("Claudy", true));
+#endif
 }
